@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un musée fictif des réussites humaines et des vies possibles en 2046.">
+  <title>La roulette des vies — Archives 2046</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/museum.js"></script>
+</head>
+<body>
+  <a class="skip" href="#titre">Aller au contenu</a>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Archives 2046, accueil">ARCHIVES<span> / </span>2046</a>
+    <nav aria-label="Navigation principale">
+      <a href="#roue">La roulette</a>
+      <a href="#collections">Visite libre</a>
+    </nav>
+  </header>
+  <main>
+    <section id="roue" class="experience">
+      <header class="intro">
+        <p class="eyebrow">Musée des réussites de l’humanité · Tunisie, 2046</p>
+        <h1 id="titre" tabindex="-1">La roulette <em>des vies.</em></h1>
+        <p>Tire ton statut social, puis quatre cartes. Quelle invention changera ta journée en 2046&nbsp;?</p>
+      </header>
+      <figure class="instrument">
+        <div class="dial-header"><span>Instrument de tirage</span><span>TN / 2046</span></div>
+        <div class="wheel-stage" aria-hidden="true">
+          <div class="wheel" id="wheel"><span>01</span><span>02</span><span>03</span><span>04</span></div>
+          <span class="hub"><small>Archives</small>2046</span>
+          <span class="pointer"></span>
+        </div>
+        <figcaption>
+          <span id="legend-title" class="eyebrow">Statut social</span>
+          <ol id="sectors" class="sectors"></ol>
+        </figcaption>
+      </figure>
+      <div class="draw-controls">
+        <p id="step-number" class="eyebrow">Tirage 01 / 05 · Statut social</p>
+        <h2 id="step-title">Dans quel milieu social vis-tu en 2046&nbsp;?</h2>
+        <p id="step-detail">Chances égales. Sans mise ni gain.</p>
+        <div class="actions">
+          <button type="button" id="spin">Tirer mon statut social</button>
+          <a class="primary" id="see-visit" href="#visit-title" hidden>Découvrir ma visite ↓</a>
+          <button type="button" class="secondary" id="restart" hidden>Recommencer</button>
+        </div>
+      </div>
+    </section>
+    <p class="sr-only" id="status" role="status"></p>
+
+    <section class="passport">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Dossier de visite / 2046</p>
+          <h2>Ton carnet de vie</h2>
+        </div>
+        <div class="progress">
+          <label for="progress">Cartes révélées <strong id="count">0 / 5</strong></label>
+          <progress id="progress" value="0" max="5"></progress>
+        </div>
+      </div>
+      <ol id="traits" class="traits"></ol>
+    </section>
+
+    <section class="visit" id="visit" hidden>
+      <p class="eyebrow">Visite guidée / Ton premier arrêt</p>
+      <h2 id="visit-title" tabindex="-1">Le musée à travers tes yeux</h2>
+      <div id="suggestion" class="suggestion"></div>
+      <h3>Et si une seule carte changeait&nbsp;?</h3>
+      <p>Garde ta vie d’origine. Retourne une carte et compare les deux visites.</p>
+      <div class="actions">
+        <label for="factor">Carte à retourner</label>
+        <select id="factor"></select>
+        <button type="button" id="compare" class="secondary">Comparer les visites</button>
+      </div>
+      <div id="comparison-panel" class="suggestion" hidden>
+        <p id="changed-card" class="eyebrow"></p>
+        <p id="changed-detail"></p>
+        <p id="comparison-outcome" class="eyebrow"></p>
+        <div id="comparison"></div>
+      </div>
+    </section>
+    <section id="collections" class="collections" aria-labelledby="collections-title">
+      <p class="eyebrow">Visite libre / Sans tirage</p>
+      <h2 id="collections-title">Les collections</h2>
+      <p>Ces quatre inventions sont des projections fictives. Elles explorent des réponses possibles à des besoins bien réels.</p>
+      <div id="rooms"></div>
+      <p><a class="text-link" href="/cgi-all-in/">Tester le relais : deux coups, un pari sur le futur →</a></p>
+    </section>
+  </main>
+  <footer>ARCHIVES / 2046 <span>Une fiction à explorer, pas une prédiction.</span></footer>
+</body>
+</html>
