@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux coups · All in sur demain</title>
+<style>
+  :root { color-scheme: dark; background: #14221e; color: #faf6e6; font: 110%/1.55 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: auto; padding: 1rem; }
+  h1 { font: italic clamp(2.5rem, 8vw, 4.5rem)/1 Georgia, serif; color: #f3d592; margin-block: 1rem; }
+  fieldset, section { margin-block: 1rem; border: 1px solid #899b8c; padding: 1rem; }
+  button, label { display: inline-block; padding: .65rem; font: inherit; }
+  button { background: #f3d592; color: #17211b; border: 0; border-radius: .3rem; margin: .2rem; cursor: pointer; }
+  :focus-visible { outline: 3px solid #8fe6ec; outline-offset: 3px; }
+</style>
+<main>
+  <p>Archives 2046 / Salle des communications</p>
+  <h1>Deux coups.</h1>
+  <p>Tu frappes deux fois au comptoir de la boulangerie. Le réseau mobile tombe. Le relais de quartier pourra-t-il encore transmettre ton signal à la pharmacie ?</p>
+  <p>Tu as <strong>5 minutes de futur</strong> à rapporter au musée. Encaisse-les ou mise tout sur ta réponse : juste, tu en rapportes 10 ; fausse, 0. Aucun argent, aucun chronomètre.</p>
+  <div id="round">
+    <section aria-labelledby="inspect">
+      <h2 id="inspect">Inspecter le relais</h2>
+      <p>Pour fonctionner pendant la panne, il lui faut une alimentation et une liaison indépendante du réseau mobile.</p>
+      <button type="button" id="battery">Examiner la batterie</button>
+      <button type="button" id="line">Suivre le câble</button>
+      <button type="button" id="guide">Consulter l’archiviste</button>
+      <ul id="notes" aria-label="Indices recueillis"></ul>
+      <p id="hint" role="status"></p>
+    </section>
+    <form id="bet">
+      <fieldset>
+        <legend>La pharmacie recevra-t-elle les deux coups ? (Choix requis pour miser)</legend>
+        <label><input type="radio" name="answer" value="oui" required> Oui</label>
+        <label><input type="radio" name="answer" value="non" required> Non</label>
+      </fieldset>
+      <button type="submit">Faire tapis · miser 5 minutes</button>
+      <button type="button" id="bank">Encaisser 5 minutes</button>
+    </form>
+  </div>
+  <section id="end" hidden>
+    <h2 tabindex="-1" id="score"></h2>
+    <p id="explanation"></p>
+    <button type="button" id="again">Examiner une autre installation</button>
+  </section>
+  <noscript>Active JavaScript pour jouer à cette exposition interactive.</noscript>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const parts = [
+    { id: 'battery', yes: 'La batterie de secours est chargée.', no: 'La batterie est à plat.' },
+    { id: 'line', yes: 'Le câble rejoint directement la pharmacie.', no: 'Le câble rejoint un modem qui dépend du réseau mobile.' }
+  ];
+  const installed = parts.map(() => Math.random() < .5);
+  const observed = new Map();
+  for (const [i, part] of parts.entries()) {
+    byId(part.id).onclick = () => {
+      if (observed.has(i)) return;
+      observed.set(i, installed[i]);
+      const note = document.createElement('li');
+      note.textContent = installed[i] ? part.yes : part.no;
+      byId('notes').append(note);
+      byId('hint').textContent = note.textContent;
+    };
+  }
+  byId('guide').onclick = () => {
+    // Infer possible outcomes using only observations available to the visitor.
+    const cases = [[true, true], [true, false], [false, true], [false, false]];
+    const possible = cases.filter(c => [...observed].every(([i, value]) => c[i] === value));
+    const working = possible.filter(c => c.every(Boolean)).length;
+    let advice = 'Les indices suffisent pour décider.';
+    if (working > 0 && working < possible.length) {
+      advice = observed.has(0) ? 'Suis le câble pour distinguer les cas restants.' : 'Vérifie si la batterie peut prendre le relais.';
+    }
+    byId('hint').textContent = `Selon tes indices, le signal passe dans ${working} cas sur ${possible.length} encore possibles. ${advice}`;
+  };
+  function finish(bank) {
+    const works = installed.every(Boolean);
+    const predicted = new FormData(byId('bet')).get('answer') === 'oui';
+    const minutes = bank ? 5 : predicted === works ? 10 : 0;
+    byId('score').textContent = `Retour en 2026 · ${minutes} minutes rapportées`;
+    const evidence = parts.map((part, i) => installed[i] ? part.yes : part.no);
+    byId('explanation').textContent = `${bank ? 'Mise conservée.' : minutes ? 'Pari gagné.' : 'Pari perdu.'} ${evidence.join(' ')} ${works ? 'La pharmacie reçoit les deux coups.' : 'La pharmacie ne reçoit pas le signal.'}`;
+    byId('round').hidden = true;
+    byId('end').hidden = false;
+    byId('score').focus();
+  }
+  byId('bet').onsubmit = event => { event.preventDefault(); finish(false); };
+  byId('bank').onclick = () => finish(true);
+  byId('again').onclick = () => location.reload();
+</script>
+</html>
